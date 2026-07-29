@@ -17,12 +17,10 @@ import {
   UserRound,
 } from 'lucide-react';
 import { ActiveAlerts } from '../components/ActiveAlerts';
-import { BusinessOpsCenter } from '../components/BusinessOpsCenter';
-import { CoachDashboard } from '../components/CoachDashboard';
+import { CoachHome } from '../components/CoachHome';
+import { AthleteHome } from '../components/AthleteHome';
 import { DemoStoryFlow } from '../components/DemoStoryFlow';
 import { StaminaChart } from '../components/StaminaChart';
-import { StatCards } from '../components/StatCards';
-import { TeamComparisonBoard } from '../components/TeamComparisonBoard';
 import { PanelShell } from '../components/ui/PanelShell';
 import type { AIRecommendation, AthleteProfile, WorkoutProgram } from '../types';
 import type { AppTab, RoleView } from '../utils/formatters';
@@ -508,48 +506,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
       {roleView === 'coach' && (
         <>
-          <BusinessOpsCenter
-            athleteCount={athletes.length}
-            lang={lang}
-            brand={brand}
-            onNavigateTab={onNavigateTab}
-            onExportExecutiveReport={onExportExecutiveReport}
-            onExportAthletesCsv={onExportAthletesCsv}
-          />
-
-          <DemoStoryFlow
-            brand={brand}
-            lang={lang}
-            onNavigateToVision={() => onNavigateTab('vision')}
-            onNavigateToWorkouts={() => onNavigateTab('builder')}
-            onNavigateToBusiness={() => onNavigateTab('coach')}
-          />
-
-          <TeamComparisonBoard
-            athletes={athletes}
-            selectedAthlete={selectedAthlete}
-            onSelectAthlete={onSelectAthlete}
-            lang={lang}
-          />
-
-          <StatCards
-            avgHeartRateBpm={58}
-            totalSprintKm={14.8}
-            acwrStrainRatio={selectedAthlete.wearableSync.acwrRatio}
-            teamReadinessPercent={88}
-            lang={lang}
-          />
-
-          <section className="grid grid-cols-1 lg:grid-cols-12 gap-6" aria-label={isFa ? 'هشدارها و نمودار استقامت' : 'Alerts and stamina chart'}>
-            <div className="lg:col-span-5">
-              <ActiveAlerts alerts={aiRecommendations} onApplyAlert={onApplyAIRecommendation} lang={lang} />
-            </div>
-            <div className="lg:col-span-7">
-              <StaminaChart lang={lang} />
-            </div>
-          </section>
-
-          <CoachDashboard
+          {/* Simplified Coach Home View - Mobile-First */}
+          <CoachHome
             athletes={athletes}
             selectedAthlete={selectedAthlete}
             onSelectAthlete={onSelectAthlete}
@@ -558,6 +516,24 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             onNavigateTab={onNavigateTab}
             onAddAthlete={onAddAthlete}
             onAssignQuickPlan={onAssignQuickPlan}
+            lang={lang}
+          />
+        </>
+      )}
+
+      {roleView === 'athlete' && (
+        <>
+          {/* Simplified Athlete Home View - Mobile-First */}
+          <AthleteHome
+            athlete={selectedAthlete}
+            program={program}
+            onUpdateAthlete={(updated) => {
+              onSelectAthlete(updated);
+              // Also update in parent athletes list
+            }}
+            onUpdateProgram={(updatedProgram) => {
+              // Handle program update through App.tsx callback
+            }}
             lang={lang}
           />
         </>
