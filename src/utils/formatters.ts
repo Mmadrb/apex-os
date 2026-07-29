@@ -7,6 +7,7 @@ export const VALID_TABS = [
   'nutrition',
   'profile360',
   'mobile_sim',
+  'athletes',
 ] as const;
 
 export type AppTab = (typeof VALID_TABS)[number];
@@ -21,6 +22,7 @@ export const TAB_PATHS: Record<AppTab, string> = {
   nutrition: '/nutrition',
   profile360: '/profile-360',
   mobile_sim: '/athlete-dashboard',
+  athletes: '/athletes',
 };
 
 export function isValidTab(value: string): value is AppTab {
