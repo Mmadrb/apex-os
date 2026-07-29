@@ -16,16 +16,14 @@ import {
   TrendingUp,
   UserRound,
 } from 'lucide-react';
-import { ActiveAlerts } from '../components/ActiveAlerts';
 import { CoachHome } from '../components/CoachHome';
 import { AthleteHome } from '../components/AthleteHome';
-import { DemoStoryFlow } from '../components/DemoStoryFlow';
-import { StaminaChart } from '../components/StaminaChart';
+import { MedicalHome } from '../components/MedicalHome';
+import { NutritionHome } from '../components/NutritionHome';
 import { PanelShell } from '../components/ui/PanelShell';
 import type { AIRecommendation, AthleteProfile, WorkoutProgram } from '../types';
 import type { AppTab, RoleView } from '../utils/formatters';
 import { formatMetricNumber, formatPercent, getRoleLabel } from '../utils/formatters';
-import type { BrandConfig } from '../utils/branding';
 
 interface DashboardPageProps {
   athletes: AthleteProfile[];
@@ -33,7 +31,6 @@ interface DashboardPageProps {
   program: WorkoutProgram;
   aiRecommendations: AIRecommendation[];
   roleView: RoleView;
-  brand: BrandConfig;
   lang?: 'fa' | 'en';
   onSelectAthlete: (athlete: AthleteProfile) => void;
   onApplyAIRecommendation: (recId: string) => void;
@@ -41,8 +38,6 @@ interface DashboardPageProps {
   onSetRoleView: (role: RoleView) => void;
   onAddAthlete: (payload: { name: string; goal: string; affiliatedGym: string; previousCoach: string }) => void;
   onAssignQuickPlan: (templateId: 'strength' | 'conditioning' | 'mobility') => void;
-  onExportExecutiveReport: () => void;
-  onExportAthletesCsv: () => void;
 }
 
 interface SavedWorkspaceView {
@@ -70,7 +65,6 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   program,
   aiRecommendations,
   roleView,
-  brand,
   lang = 'fa',
   onSelectAthlete,
   onApplyAIRecommendation,
@@ -78,8 +72,6 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   onSetRoleView,
   onAddAthlete,
   onAssignQuickPlan,
-  onExportExecutiveReport,
-  onExportAthletesCsv,
 }) => {
   const isFa = lang === 'fa';
   const urgentAlerts = aiRecommendations.filter((item) => !item.applied);
@@ -531,7 +523,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               onSelectAthlete(updated);
               // Also update in parent athletes list
             }}
-            onUpdateProgram={(updatedProgram) => {
+            onUpdateProgram={() => {
               // Handle program update through App.tsx callback
             }}
             lang={lang}
@@ -540,100 +532,23 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       )}
 
       {roleView === 'medical' && (
-        <PanelShell
-          title={isFa ? 'Medical Snapshot' : 'Medical Snapshot'}
-          subtitle={isFa ? 'نمای سریع برای تیم پزشکی و تصمیم‌گیری مبتنی بر ریسک.' : 'Fast view for medical decision-making and risk triage.'}
-          actions={
-            <button onClick={() => onNavigateTab('biometrics')} className="px-4 py-2.5 rounded-2xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-black min-h-11">
-              {isFa ? 'ورود به ماژول پزشکی' : 'Open medical suite'}
-            </button>
-          }
-        >
-          <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
-            <div className="xl:col-span-5">
-              <ActiveAlerts alerts={aiRecommendations} onApplyAlert={onApplyAIRecommendation} lang={lang} />
-            </div>
-            <div className="xl:col-span-7 space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="rounded-2xl border border-slate-800 bg-slate-950/70 p-5">
-                  <div className="text-[11px] uppercase tracking-[0.18em] text-slate-300 font-bold">HRV</div>
-                  <div className="text-3xl font-black text-cyan-300 mt-2">{formatMetricNumber(selectedAthlete.wearableSync.hrvMs, { maximumFractionDigits: 0 })} ms</div>
-                  <p className="text-xs text-slate-300 mt-3">{isFa ? 'آخرین همگام‌سازی:' : 'Last sync:'} {selectedAthlete.wearableSync.lastSynced}</p>
-                </div>
-                <div className="rounded-2xl border border-slate-800 bg-slate-950/70 p-5">
-                  <div className="text-[11px] uppercase tracking-[0.18em] text-slate-300 font-bold">ACWR</div>
-                  <div className="text-3xl font-black text-amber-300 mt-2">{formatMetricNumber(selectedAthlete.wearableSync.acwrRatio, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
-                  <p className="text-xs text-slate-300 mt-3">{selectedAthlete.riskReason ?? (isFa ? 'بدون هشدار حاد' : 'No critical risk note')}</p>
-                </div>
-              </div>
-              <StaminaChart lang={lang} />
-            </div>
-          </div>
-        </PanelShell>
+        <MedicalHome
+          selectedAthlete={selectedAthlete}
+          aiRecommendations={aiRecommendations}
+          lang={lang}
+          onApplyAIRecommendation={onApplyAIRecommendation}
+          onNavigateTab={onNavigateTab}
+        />
       )}
 
       {roleView === 'nutrition' && (
-        <PanelShell
-          title={isFa ? 'Nutrition Snapshot' : 'Nutrition Snapshot'}
-          subtitle={isFa ? 'مرور سریع کالری، پروتئین، آبرسانی و پایبندی.' : 'Fast review of calories, protein, hydration, and adherence.'}
-          actions={
-            <button onClick={() => onNavigateTab('nutrition')} className="px-4 py-2.5 rounded-2xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-black min-h-11">
-              {isFa ? 'ورود به ماژول تغذیه' : 'Open nutrition studio'}
-            </button>
-          }
-        >
-          <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
-            <div className="xl:col-span-7">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="rounded-2xl border border-slate-800 bg-slate-950/70 p-5">
-                  <div className="text-[11px] uppercase tracking-[0.18em] text-slate-300 font-bold">Calories</div>
-                  <div className="text-2xl font-black text-white mt-2">{formatMetricNumber(selectedAthlete.caloriesLogged, { maximumFractionDigits: 0 })}</div>
-                  <p className="text-xs text-slate-300 mt-3">{isFa ? 'از هدف' : 'of target'} {formatMetricNumber(selectedAthlete.caloriesTarget, { maximumFractionDigits: 0 })} kcal</p>
-                </div>
-                <div className="rounded-2xl border border-slate-800 bg-slate-950/70 p-5">
-                  <div className="text-[11px] uppercase tracking-[0.18em] text-slate-300 font-bold">Protein</div>
-                  <div className="text-2xl font-black text-cyan-300 mt-2">{formatMetricNumber(selectedAthlete.proteinLoggedG)}g</div>
-                  <p className="text-xs text-slate-300 mt-3">{isFa ? 'هدف' : 'Target'} {formatMetricNumber(selectedAthlete.proteinTargetG, { maximumFractionDigits: 0 })}g</p>
-                </div>
-                <div className="rounded-2xl border border-slate-800 bg-slate-950/70 p-5">
-                  <div className="text-[11px] uppercase tracking-[0.18em] text-slate-300 font-bold">Hydration</div>
-                  <div className="text-2xl font-black text-blue-300 mt-2">{formatMetricNumber(selectedAthlete.hydrationOzLogged, { maximumFractionDigits: 0 })} oz</div>
-                  <p className="text-xs text-slate-300 mt-3">{isFa ? 'از هدف' : 'of target'} {formatMetricNumber(selectedAthlete.hydrationOzTarget, { maximumFractionDigits: 0 })} oz</p>
-                </div>
-              </div>
-            </div>
-            <div className="xl:col-span-5">
-              <ActiveAlerts alerts={aiRecommendations} onApplyAlert={onApplyAIRecommendation} lang={lang} />
-            </div>
-          </div>
-        </PanelShell>
-      )}
-
-      {roleView === 'athlete' && (
-        <PanelShell
-          title={isFa ? 'Athlete Quick Access' : 'Athlete Quick Access'}
-          subtitle={isFa ? 'خلاصه برنامه، پیشرفت و مسیر سریع به داشبورد ورزشکار.' : 'Plan summary, progress, and quick jump into the athlete dashboard.'}
-          actions={
-            <button onClick={() => onNavigateTab('mobile_sim')} className="px-4 py-2.5 rounded-2xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-black min-h-11">
-              {isFa ? 'ورود به داشبورد ورزشکار' : 'Open athlete dashboard'}
-            </button>
-          }
-        >
-          <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
-            <div className="xl:col-span-7 space-y-3">
-              {program.days.slice(0, 2).map((day) => (
-                <article key={day.dayName} className="rounded-2xl border border-slate-800 bg-slate-950/70 p-4">
-                  <div className="text-sm font-black text-white">{day.dayName}</div>
-                  <div className="text-xs text-slate-300 mt-1">{day.focus}</div>
-                  <div className="text-xs text-cyan-300 mt-3">{day.exercises.length} {isFa ? 'حرکت' : 'exercises'}</div>
-                </article>
-              ))}
-            </div>
-            <div className="xl:col-span-5">
-              <StaminaChart lang={lang} />
-            </div>
-          </div>
-        </PanelShell>
+        <NutritionHome
+          selectedAthlete={selectedAthlete}
+          aiRecommendations={aiRecommendations}
+          lang={lang}
+          onApplyAIRecommendation={onApplyAIRecommendation}
+          onNavigateTab={onNavigateTab}
+        />
       )}
     </div>
   );
