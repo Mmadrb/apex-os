@@ -632,6 +632,8 @@ export function App() {
                     onAssignQuickPlan={handleAssignQuickPlan}
                     onExportExecutiveReport={handleExportExecutiveReport}
                     onExportAthletesCsv={handleExportAthletesCsv}
+                    onUpdateAthlete={handleUpdateAthlete}
+                    onUpdateProgram={handleUpdateProgram}
                   />
                 }
               />

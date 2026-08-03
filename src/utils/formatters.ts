@@ -68,6 +68,7 @@ export function getTabLabel(tab: AppTab, lang: 'fa' | 'en') {
     nutrition: { fa: 'تغذیه', en: 'Nutrition' },
     profile360: { fa: 'پروفایل ۳۶۰', en: '360 Profile' },
     mobile_sim: { fa: 'داشبورد ورزشکار', en: 'Athlete Dashboard' },
+    athletes: { fa: 'ورزشکاران', en: 'Athletes' },
   };
 
   return lang === 'fa' ? labels[tab].fa : labels[tab].en;

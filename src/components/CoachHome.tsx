@@ -15,7 +15,7 @@ import {
 
 interface CoachHomeProps {
   athletes: AthleteProfile[];
-  selectedAthlete: AthleteProfile;
+
   onSelectAthlete: (athlete: AthleteProfile) => void;
   aiRecommendations: AIRecommendation[];
   onApplyAIRecommendation: (recId: string) => void;
@@ -34,7 +34,7 @@ type AddAthleteForm = {
 
 export const CoachHome: React.FC<CoachHomeProps> = ({
   athletes,
-  selectedAthlete,
+
   onSelectAthlete,
   aiRecommendations,
   onApplyAIRecommendation,

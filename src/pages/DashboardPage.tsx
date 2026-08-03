@@ -38,6 +38,8 @@ interface DashboardPageProps {
   onSetRoleView: (role: RoleView) => void;
   onAddAthlete: (payload: { name: string; goal: string; affiliatedGym: string; previousCoach: string }) => void;
   onAssignQuickPlan: (templateId: 'strength' | 'conditioning' | 'mobility') => void;
+  onUpdateAthlete: (athlete: AthleteProfile) => void;
+  onUpdateProgram: (program: WorkoutProgram) => void;
 }
 
 interface SavedWorkspaceView {
@@ -72,6 +74,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   onSetRoleView,
   onAddAthlete,
   onAssignQuickPlan,
+  onUpdateAthlete,
+  onUpdateProgram,
 }) => {
   const isFa = lang === 'fa';
   const urgentAlerts = aiRecommendations.filter((item) => !item.applied);
@@ -501,7 +505,6 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           {/* Simplified Coach Home View - Mobile-First */}
           <CoachHome
             athletes={athletes}
-            selectedAthlete={selectedAthlete}
             onSelectAthlete={onSelectAthlete}
             aiRecommendations={aiRecommendations}
             onApplyAIRecommendation={onApplyAIRecommendation}
@@ -519,13 +522,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           <AthleteHome
             athlete={selectedAthlete}
             program={program}
-            onUpdateAthlete={(updated) => {
-              onSelectAthlete(updated);
-              // Also update in parent athletes list
-            }}
-            onUpdateProgram={() => {
-              // Handle program update through App.tsx callback
-            }}
+            onUpdateAthlete={onUpdateAthlete}
+            onUpdateProgram={onUpdateProgram}
             lang={lang}
           />
         </>
